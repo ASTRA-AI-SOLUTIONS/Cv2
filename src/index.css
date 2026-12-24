@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+:root {
+  --page-bg: #020203;
+}
+
+/* Light theme: scoped to the resume page (App sets data-theme on its root).
+   Remaps the Tailwind colours the page uses, so no class names change. */
+[data-theme='light'] {
+  --page-bg: #f3f5f9;
+
+  --color-white: #000;
+  --color-black: #fff;
+
+  --color-gray-100: #111827;
+  --color-gray-200: #1f2937;
+  --color-gray-300: #374151;
+  --color-gray-400: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #9ca3af;
+  --color-gray-700: #9ca3af;
+  --color-gray-800: #d1d5db;
+
+  --color-blue-300: #1d4ed8;
+  --color-blue-400: #2563eb;
+  --color-purple-300: #7e22ce;
+  --color-purple-400: #9333ea;
+  --color-green-300: #15803d;
+  --color-cyan-300: #0e7490;
+  --color-cyan-400: #0891b2;
+}
+
+#start { position:relative }
+#work { position:absolute; height:1px }
+.movie { position:sticky; top:0; height:100vh; overflow:clip; font-family:Menlo,monospace; text-transform:uppercase }
+.movie > * { position:absolute; visibility:hidden }
+.portfolio-nav,.scroll-cue,.work-index,.end-link,.lab-title {
+  font: 10px/1.55 Menlo,monospace; text-transform:uppercase; letter-spacing:.04em;
+}
+.portfolio-nav { position:absolute; right:66px; top:20px; z-index:16; display:flex; gap:18px; padding:9px 18px;
+  border-radius:40px; border:1px solid #aab1c670; background:#0910208a; color:#fff; backdrop-filter:blur(16px);
+  box-shadow:0 5px 20px #a4faed22, inset 0 0 8px #c3dfff26 }
+.portfolio-nav a:hover,.movie a:hover { text-shadow:0 0 8px currentColor }
+.scroll-cue { right:3vw; bottom:5vh; color:inherit; opacity:.68 }
+.title-shot { inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 7vw; text-shadow:0 2px 7px #101020,0 0 16px #c9c8ff55 }
+.title-shot h2 { font-size:min(8vw,16vh); line-height:.87; letter-spacing:-.09em; font-weight:400 }
+.title-shot>div { width:29vw; margin-top:17vh; font-size:clamp(11px,1vw,17px); line-height:1.5 }
+.title-shot p { margin-top:1.3em; font-size:.86em }
+.deck { inset:0; perspective:93vw; display:grid; place-items:center }
+.project-glass { grid-area:1/1; display:grid; align-content:center; justify-items:center; position:relative;
+  width:min(55vw,97vh); aspect-ratio:1.65; border-radius:2vw; color:white;
+  border:1px solid #fff9; overflow:hidden; text-align:center; backdrop-filter:blur(6px) saturate(145%);
+  box-shadow:inset 1px 1px 2px #fff9,inset 0 0 50px #ffffff22,0 16px 40px #05021452;
+  background:radial-gradient(ellipse at center,#12092c52,transparent 68%),linear-gradient(115deg,hsl(var(--hue) 80% 64%/.6),#effcff2e 47%,hsl(calc(var(--hue) + 48deg) 90% 40%/.56)) }
+.project-glass:before { content:""; position:absolute; inset:-50%; z-index:-1; filter:blur(24px);
+  background:conic-gradient(from 36deg,#ffffff21,transparent 9%,hsl(var(--hue) 90% 65%/.42),#d6efed4a,transparent 59%,#ffffff40,transparent);
+  animation:prism 14s infinite linear }
+@keyframes prism {to{transform:rotate(360deg)}}
+.project-glass h3 { max-width:78%; text-wrap:balance; font-size:min(5.25vw,9vh); letter-spacing:-.07em; line-height:.95;
+  text-shadow:0 2px 20px #09092688,0 0 14px #fff7 }
+.project-glass span { font-size:clamp(9px,.9vw,14px); margin-bottom:1em; text-shadow:0 1px 5px #000 }
+.open-project { position:absolute; bottom:4%; opacity:0 }
+.project-glass:is(:hover,:focus-visible) .open-project { opacity:1 }
+.work-index { bottom:5vh; left:4vw; z-index:105; display:grid; gap:5px; text-shadow:0 1px 5px #081331 }
+.work-index h2 { margin-bottom:7px }
+.work-index button { cursor:pointer; text-align:left; text-transform:uppercase; opacity:.55 }
+.work-index button[aria-current=true],.work-index button:hover { opacity:1; text-shadow:0 0 8px currentColor }
+.end-link,.lab-title { bottom:12%; width:100%; text-align:center; letter-spacing:.16em }
+.lab-title { bottom:47%; font-size:clamp(18px,3.4vw,66px); text-shadow:0 0 16px #06060d }
+#profile p {overflow-wrap:anywhere}
+@media(max-width:760px){
+ .title-shot {flex-direction:column; justify-content:space-between; align-items:start; padding:14vh 8vw 9vh}
+ .title-shot h2 {font-size:min(14vw,9vh)}
+ .title-shot>div {margin:0;width:85%;font-size:11px}
+ .deck {perspective:135vw}
+ .project-glass {width:80vw; border-radius:5vw; aspect-ratio:1.34}
+ .project-glass h3 {font-size:9vw}
+ .work-index {left:6vw;bottom:5vh;padding:12px;background:#0a0a2080;color:white;border-radius:10px}
+ .open-project {opacity:1}
+}
+
+.project-print {position:absolute; inset:0; width:100%; height:100%; opacity:.55; mix-blend-mode:screen; pointer-events:none}
+.project-glass>span,.project-glass>h3 {z-index:1}
+.project-glass:after {content:""; position:absolute; inset:0; background:linear-gradient(114deg,transparent 21%,#fff2 28%,transparent 36%); transform:translateX(-70%); transition:transform .95s; pointer-events:none}
+.project-glass:hover:after {transform:translateX(72%)}
+.movie .track {visibility:visible; right:1.8vw; height:32vh; top:34vh; width:1px; background:#b3cdf829}
+.track i {display:block; width:2px; height:10.5%; background:#fff; mix-blend-mode:difference; box-shadow:0 0 7px #becaff}
+[data-theme=light] .track i {background:#191932}
+@media(max-width:760px){.movie .track {right:3vw}}
