@@ -6,14 +6,14 @@
 import { Canvas } from '@react-three/fiber';
 import { Preload } from '@react-three/drei';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Sculpture } from "./Sculpture";
+import { NavLink } from 'react-router-dom';
+import { Sculpture } from './Sculpture';
+import { Comet } from './Comet';
+import { Overlay, type PortfolioPage } from './Overlay';
 
-import { Overlay } from './Overlay';
-
-export default function App() {
+export default function App({ page = 'home' }: { page?: PortfolioPage }) {
   const root = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-
 
   // Light is the default look; a visitor's choice is remembered on their device.
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -34,36 +34,53 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [page]);
+
   return (
     <div ref={root} data-theme={theme} className="w-full h-screen bg-[var(--page-bg)] text-gray-100 overflow-hidden relative">
       <div className="absolute inset-0 z-0">
         <Canvas
-          eventSource={root} eventPrefix="client"
+          eventSource={root}
+          eventPrefix="client"
           camera={{ position: [0, 0, 60], fov: 45 }}
           dpr={[1, 2]}
-          gl={{ antialias: true, powerPreference: "high-performance" }}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
         >
           <color attach="background" args={[sceneBg]} />
           <fog attach="fog" args={[sceneBg, 40, 100]} />
+          <Comet light={light} />
           <Suspense fallback={null}>
             <Sculpture container={scrollRef} light={light} />
             <Preload all />
           </Suspense>
         </Canvas>
-
       </div>
 
-      <div 
+      <div
         ref={scrollRef}
         className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden scroll-smooth"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        <Overlay />
+        <Overlay page={page} />
       </div>
 
-      <nav className="portfolio-nav">
-        <a href="#start">IJ</a><a href="#work">Work</a><a href="#profile">Profile</a><a href="#contact">Contact</a>
+      <nav className="portfolio-nav" aria-label="Primary">
+        <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+          Home
+        </NavLink>
+        <NavLink to="/profile" className={({ isActive }) => (isActive ? 'active' : '')}>
+          Profile
+        </NavLink>
+        <NavLink to="/work" className={({ isActive }) => (isActive ? 'active' : '')}>
+          Work
+        </NavLink>
+        <NavLink to="/contact" className={({ isActive }) => (isActive ? 'active' : '')}>
+          Contact
+        </NavLink>
       </nav>
+
       <button
         type="button"
         onClick={() => setTheme(light ? 'dark' : 'light')}

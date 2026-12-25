@@ -103,7 +103,7 @@ void main(){
   vec3 rgb=vec3(.007,.022,.017)+vec3(.20,.28,.035)*(glow+.15*vein)*ridge*sun;
   rgb+=vec3(1.,.8,.27)*shine*.58;
   float edge=1.-smoothstep(.61,1.,abs(blade.x));
-  gl_FragColor=vec4(rgb,jungle*(.68+.29*edge));
+  gl_FragColor=vec4(rgb,jungle*(.025+.035*edge));
 }`;
 
 // Sample the canopy at the particle origins so leaves separate into
@@ -125,7 +125,7 @@ void main(){
   p+=drift*(.008+d*.37)*seed;
   p.y+=lift*(.6+seed*.75);
   color=leaf*vec3(1.2,.92,.55)+vec3(.22,.12,.012);
-  alpha=(.24+d*1.5)*(.55+.45*sin(age*2.))*smoothstep(.0,.36,jungle);
+  alpha=(.13+d*.28)*(.55+.45*sin(age*2.))*smoothstep(.0,.36,jungle);
   gl_Position=vec4(p,0.,1.);
   gl_PointSize=density*(1.+2.*seed+step(.987,seed)*6.);
 }`;

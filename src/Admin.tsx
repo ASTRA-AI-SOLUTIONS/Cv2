@@ -1,14 +1,22 @@
 import { useState, useEffect } from 'react';
-import { fetchResumeData, saveResumeData } from './api';
-import { defaultData } from './data';
-import { LogOut, Save, Plus, Trash2, ArrowUp, ArrowDown, ArrowLeft } from 'lucide-react';
+import { ADMIN_EMAIL, fetchResumeData, saveResumeData } from './api';
+import { defaultData, type ResumeData } from './data';
+import { LogOut, Save, Plus, Trash2, ArrowUp, ArrowDown, ArrowLeft, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { auth } from './firebase';
 import { signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, User } from 'firebase/auth';
 
+function isAuthorizedAdmin(user: User | null): boolean {
+  return Boolean(
+    user &&
+    user.email?.toLowerCase() === ADMIN_EMAIL &&
+    user.emailVerified
+  );
+}
+
 export default function Admin() {
   const [user, setUser] = useState<User | null>(null);
-  const [data, setData] = useState<typeof defaultData | null>(null);
+  const [data, setData] = useState<ResumeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saveMessage, setSaveMessage] = useState({ text: '', type: '' });
@@ -16,12 +24,14 @@ export default function Admin() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser) {
+      if (isAuthorizedAdmin(currentUser)) {
+        setLoading(true);
         fetchResumeData().then((d) => {
           setData(d);
           setLoading(false);
         });
       } else {
+        setData(null);
         setLoading(false);
       }
     });
@@ -31,6 +41,7 @@ export default function Admin() {
   const handleLogin = async () => {
     setError('');
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     try {
       await signInWithPopup(auth, provider);
     } catch (err: any) {
@@ -86,16 +97,49 @@ export default function Admin() {
     return (
       <div className="min-h-screen bg-[#020203] text-gray-100 flex flex-col items-center justify-center p-8 relative">
         <Link to="/" className="absolute top-8 left-8 flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
-          <ArrowLeft size={20} /> Back to Resume
+          <ArrowLeft size={20} /> Back to Portfolio
         </Link>
-        <h1 className="text-3xl font-light mb-8">Admin Access</h1>
+        <h1 className="text-3xl font-light mb-3">Admin Access</h1>
+        <p className="text-sm text-gray-400 mb-8 text-center max-w-md">
+          Sign in with <span className="text-blue-300 font-mono">{ADMIN_EMAIL}</span> to edit this portfolio live from anywhere.
+        </p>
         <button 
           onClick={handleLogin} 
-          className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded text-white font-medium"
+          className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded text-white font-medium cursor-pointer"
         >
           Sign in with Google
         </button>
-        {error && <p className="text-red-400 mt-4">{error}</p>}
+        {error && <p className="text-red-400 mt-4 max-w-md text-center text-sm">{error}</p>}
+      </div>
+    );
+  }
+
+  if (!isAuthorizedAdmin(user)) {
+    return (
+      <div className="min-h-screen bg-[#020203] text-gray-100 flex flex-col items-center justify-center p-8 relative text-center">
+        <Link to="/" className="absolute top-8 left-8 flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
+          <ArrowLeft size={20} /> Back to Portfolio
+        </Link>
+        <ShieldAlert className="w-12 h-12 text-red-400 mb-4" />
+        <h1 className="text-3xl font-light mb-3">Access Restricted</h1>
+        <p className="text-gray-400 max-w-md mb-6 text-sm">
+          Signed in as <span className="text-white font-mono">{user.email}</span>. Only the verified{' '}
+          <span className="text-blue-300 font-mono">{ADMIN_EMAIL}</span> account can edit this portfolio.
+        </p>
+        <div className="flex gap-3">
+          <button
+            onClick={handleLogin}
+            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 rounded text-white text-sm font-medium cursor-pointer"
+          >
+            Switch Google Account
+          </button>
+          <button
+            onClick={handleLogout}
+            className="px-5 py-2.5 bg-white/10 hover:bg-white/20 rounded text-gray-200 text-sm cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
       </div>
     );
   }
@@ -358,6 +402,10 @@ export default function Admin() {
             <div className="md:col-span-2">
               <label className="text-xs text-gray-500 uppercase tracking-widest block mb-1">LinkedIn Profile URL (leave empty to hide the button)</label>
               <input type="url" placeholder="https://www.linkedin.com/in/your-profile" className="w-full bg-black/50 border border-white/10 rounded p-3 text-white outline-none focus:border-blue-500/50 transition-colors" value={data.contact.linkedinUrl || ''} onChange={e => setData({...data, contact: {...data.contact, linkedinUrl: e.target.value}})} />
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-xs text-gray-500 uppercase tracking-widest block mb-1">GitHub Profile URL (leave empty to hide the button)</label>
+              <input type="url" placeholder="https://github.com/ASTRA-AI-SOLUTIONS" className="w-full bg-black/50 border border-white/10 rounded p-3 text-white outline-none focus:border-blue-500/50 transition-colors" value={data.contact.githubUrl || ''} onChange={e => setData({...data, contact: {...data.contact, githubUrl: e.target.value}})} />
             </div>
           </div>
         </section>
