@@ -49,6 +49,7 @@ export function Sculpture({container,light}:{container:RefObject<HTMLDivElement|
   const canopy=useRef<THREE.Group>(null!);
   const column=useRef<THREE.Group>(null!);
   const playhead=useRef(0);
+  const effectLevel=useRef(0);
   const u=useMemo(()=>({forest:{value:forest},...Object.fromEntries(
     'jungle mx my time aspect travel fire gallery paper density'.split(' ').map(k=>[k,{value:0}])
   )}) as Record<string,THREE.IUniform>,[forest]);
@@ -60,20 +61,37 @@ export function Sculpture({container,light}:{container:RefObject<HTMLDivElement|
     const h=viewport.height/2;
     const aspect=u.aspect.value=size.width/size.height;
     const mobile=size.width<760;
+    const ch=Math.max(1,el.clientHeight);
     u.mx.value=pointer.x*aspect;
     u.my.value=pointer.y;
     u.density.value=viewport.dpr;
     u.paper.value=Number(light);
 
     const movie=el.querySelector<HTMLElement>('.movie');
+    const expEl=el.querySelector<HTMLElement>('#experience');
+    const skillsEl=el.querySelector<HTMLElement>('#skills');
+
+    // Keep the canopy + warm mist screen effect active from Professional Experience all the way through Core Skills.
+    let targetEffect=0;
+    let spanProgress=0;
+    if(expEl && skillsEl){
+      const startY=Math.max(0,expEl.offsetTop-ch*.65);
+      const endY=skillsEl.offsetTop+skillsEl.offsetHeight-ch*.2;
+      const fadeIn=ease(startY,startY+ch*.45,el.scrollTop);
+      const fadeOut=movie ? 1-ease(endY-ch*.1,endY+ch*.45,el.scrollTop) : 1;
+      targetEffect=fadeIn*fadeOut;
+      spanProgress=Math.max(0,Math.min(1,(el.scrollTop-startY)/Math.max(1,endY-startY)));
+    }
+    const effect=effectLevel.current=THREE.MathUtils.damp(effectLevel.current,targetEffect,10,dt);
+
     if(!movie){
-      const target=Math.min(1.8,el.scrollTop/Math.max(1,el.clientHeight)*1.5);
+      const target=expEl && skillsEl ? .2+spanProgress*1.05 : Math.min(.4,el.scrollTop/ch*.4);
       const s=playhead.current=THREE.MathUtils.damp(playhead.current,target,10,dt);
       u.travel.value=s;
-      const jungle=u.jungle.value=ease(.14,.89,s)*(1-ease(1.16,1.83,s));
-      canopy.current.visible=jungle>.001;
+      u.jungle.value=effect;
+      canopy.current.visible=effect>.001;
       canopy.current.scale.setScalar(h);
-      u.fire.value=.48*ease(.48,1.08,s)*(1-ease(1.08,1.71,s));
+      u.fire.value=.48*effect;
       u.gallery.value=0;
       column.current.visible=false;
       return;
@@ -82,16 +100,18 @@ export function Sculpture({container,light}:{container:RefObject<HTMLDivElement|
     const count=Number(movie.dataset.count) || 1;
     const end=workEnd(count);
     const work=movie.parentElement!;
-    const distance=(el.scrollTop-work.offsetTop)/Math.max(1,el.clientHeight);
-    const target=Math.max(Math.min(2,el.scrollTop/Math.max(1,el.clientHeight)*2.6),2.95+2*distance);
+    const distance=(el.scrollTop-work.offsetTop)/ch;
+    const preWork=expEl && skillsEl ? .2+spanProgress*1.05 : Math.min(2,el.scrollTop/ch*2.6);
+    const target=Math.max(preWork,2.95+2*distance);
     const s=playhead.current=THREE.MathUtils.damp(playhead.current,target,12,dt);
     if(s<end+4.7)compose(movie,s,count);
     u.travel.value=s;
-    const jungle=u.jungle.value=ease(.14,.89,s)*(1-ease(1.16,1.83,s));
-    canopy.current.visible=jungle>.001;
-    canopy.current.scale.setScalar(h);
-    u.fire.value=.48*ease(.48,1.08,s)*(1-ease(1.08,1.71,s));
     const g=u.gallery.value=ease(2.39,2.94,s)*(1-ease(.15,.95,s-end));
+    const activeEffect=expEl && skillsEl ? effect*(1-g) : ease(.14,.89,s)*(1-ease(1.16,1.83,s));
+    u.jungle.value=activeEffect;
+    canopy.current.visible=activeEffect>.001;
+    canopy.current.scale.setScalar(h);
+    u.fire.value=.48*activeEffect;
     column.current.visible=g>.005;
     column.current.scale.setScalar(h*(mobile?.46:1));
     const after=s-end;

@@ -95,7 +95,7 @@ export function Overlay({ page = 'home' }: { page?: PortfolioPage }) {
           </section>
 
           {/* Experience */}
-          <section className="experience-section px-8 md:px-24 py-14 relative">
+          <section id="experience" className="experience-section px-8 md:px-24 py-14 relative">
             <div className="max-w-4xl z-10">
               <motion.h2
                 initial={{ opacity: 0, x: -20 }}
@@ -204,7 +204,7 @@ export function Overlay({ page = 'home' }: { page?: PortfolioPage }) {
           </section>
 
           {/* Core Skills */}
-          <section className="flex flex-col py-14 relative px-6 md:px-24">
+          <section id="skills" className="flex flex-col py-14 relative px-6 md:px-24">
             <div className="w-full max-w-6xl mx-auto z-10">
               <motion.h2
                 initial={{ opacity: 0, x: -20 }}
